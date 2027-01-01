@@ -2,8 +2,8 @@
 	Noclip Utility (standalone version)
 	by rasen46
 
-	last update: 11/24/2026
-	v1.0.5 (batch release 1.0.0)
+	last update: 12/31/2026
+	v1.0.6 (batch release 1.0.1)
 ]]
 
 local UIS = game:GetService("UserInputService")
@@ -43,8 +43,18 @@ local keys = {
 local targetCF
 local speed = Configuration.NC.NoclipSpeedDefault
 local noclip = false
+local c = true
 
-local camera = Workspace.CurrentCamera
+local function enableCollisions(t)
+    if t == c then return end
+    c = t
+    
+    for _, v in player.Character:GetDescendants() do
+        if v:IsA("Part") then
+            v.CanCollide = t
+        end
+    end
+end
 
 UIS.InputBegan:Connect(function(inp, pro)
 	if pro then
@@ -92,7 +102,8 @@ UIS.InputEnded:Connect(function(inp)
 end)
 
 RunService.Heartbeat:Connect(function(dt)
-	if not noclip then
+    if not noclip then
+		enableCollisions(true)
 		return
 	end
 
@@ -101,6 +112,8 @@ RunService.Heartbeat:Connect(function(dt)
 	if not character or not HRP then
 		return
 	end
+		
+	enableCollisions(false)
 
 	local cameraCF = Workspace.CurrentCamera.CFrame
 	local forward = Vector3.new(cameraCF.LookVector.X, 0, cameraCF.LookVector.Z)
@@ -114,19 +127,9 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	local direction = Vector3.zero
+	local mDir = character.Humanoid.MoveDirection
 
-	if keys.W then
-		direction += forward
-	end
-	if keys.S then
-		direction -= forward
-	end
-	if keys.D then
-		direction += right
-	end
-	if keys.A then
-		direction -= right
-	end
+	direction += Vector3.new(mDir.X, 0, mDir.Z)
 
 	if keys.up then
 		direction += Vector3.yAxis
