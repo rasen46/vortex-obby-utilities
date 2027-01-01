@@ -4,10 +4,10 @@ a bunch of obbying utilities for a game named "Vortex"
 ## Current Releases
 | Name | Description | Compatitble with X.X.X |
 | --- | --- | --- |
-| Alljumper | Gives you abilities checkpoint a position | 0.10.1 |
-| Noclip | Gives you abilities to fly around | 0.10.1 |
-| Alignment Keys | Attempts to recreate the previously built in <> keys | 0.10.1 |
-| Toolkit | Everything in here inside one single script | 0.10.1 |
+| Alljumper | Gives you abilities checkpoint a position | 0.12.0 |
+| Noclip | Gives you abilities to fly around | 0.12.0 |
+| Toolkit | Everything in here inside one single script | 0.12.0 |
+| Alignment Keys (deprecated) | Attempts to recreate the previously built in <> keys | 0.10.1 |
 
 ## Installation (.luau files)
 1. open the file you want
