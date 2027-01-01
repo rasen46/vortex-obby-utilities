@@ -2,19 +2,16 @@
 	Obby toolkit (standalone version)
 	by rasen46
 
-	last update: 11/24/2026
-	v1.0.8 
+	last update: 12/31/2026
+	v1.0.9 (batch release 1.0.1)
 ]]
 
 local UIS = game:GetService("UserInputService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
-local UserSettings = game:GetService("UserGameSettings")
 
 local player = Players.LocalPlayer
-local character = player.Character or player.CharacterAdded:Wait()
-local camera = Workspace.CurrentCamera
 
 local dVect = Vector3.new(0,-0.0001,0)
 
@@ -32,12 +29,6 @@ local Configuration = {
 		[Enum.KeyCode.One] = "Noclip",
 		[Enum.KeyCode.Space] = "NoclipUp",
 		[Enum.KeyCode.LeftControl] = "NoclipDown",
-		
-		-- alignment keys 
-		[Enum.KeyCode.G] = "LeftAlignment",
-		[Enum.KeyCode.H] = "RightAlignment",
-		[Enum.KeyCode.U] = "UpAlignment",
-		[Enum.KeyCode.J] = "DownAlignment",
 	},
 
 	AJ = {
@@ -52,12 +43,6 @@ local Configuration = {
 		NoclipSpeedDefault = 50,
 		NoclipSpeedIncrement = 5,
 	},
-	
-	AK = {
-        HorizontalRotation = 45,
-        VerticalRotation = 30,
-        MaxVertical = 80,
-	},
 }
 
 local keys = {
@@ -69,23 +54,14 @@ local keys = {
 	down = false,
 }
 
-local noclip = false
 local speed = Configuration.NC.NoclipSpeedDefault
 local targetCF
+local noclip = false
+local c = true
 
 local cCount = 0
 local Checkpoints = {}
 local CheckpointParts = {}
-
-local Camera = workspace.CurrentCamera
-
-local Camera_X = 0
-local Camera_Y = 0
-local Camera_Z = 0
-local Camera_Distance = 20
-local TargetCamDist = 20
-
-local rightclick = false
 
 local spawnLocation = workspace:FindFirstChild("SpawnLocation")
 local spawnCFrame = spawnLocation and spawnLocation.CFrame or CFrame.new(0, 0, 0)
@@ -107,6 +83,17 @@ local function createAJPart()
 	part.Parent = Workspace
 
 	return part
+end
+
+local function enableCollisions(t)
+    if t == c then return end
+    c = t
+    
+    for _, v in player.Character:GetDescendants() do
+        if v:IsA("Part") then
+            v.CanCollide = t
+        end
+    end
 end
 
 UIS.InputBegan:Connect(function(inp, pro)
@@ -144,7 +131,7 @@ UIS.InputBegan:Connect(function(inp, pro)
 	elseif keyEvent == "GoToLastCheck" then
 		local data = Checkpoints[cCount]
 			or {
-				Pivot = spawnLocation.CFrame
+				Pivot = spawnCFrame
 					+ Vector3.new(0, 2.5, 0)
 					+ Vector3.new(0, (if spawnLocation.Size then spawnLocation.Size.Y else 0), 0),
 				Velocity = Vector3.zero,
@@ -172,38 +159,14 @@ UIS.InputBegan:Connect(function(inp, pro)
 		speed += Configuration.NC.NoclipSpeedIncrement
 	elseif keyEvent == "NoclipSpeedReset" then
 		speed = Configuration.NC.NoclipSpeedDefault
-	elseif keyEvent == "LeftAlignment" then
-		local rounded = math.ceil(Camera_X / Configuration.AK.HorizontalRotation) * Configuration.AK.HorizontalRotation
-		if rounded == Camera_X then
-			Camera_X += Configuration.AK.HorizontalRotation
-		else
-			Camera_X = rounded
-		end
-	elseif keyEvent == "RightAlignment" then
-		local rounded = math.floor(Camera_X / Configuration.AK.HorizontalRotation) * Configuration.AK.HorizontalRotation
-		if rounded == Camera_X then
-			Camera_X -= Configuration.AK.HorizontalRotation
-		else
-			Camera_X = rounded
-		end
-	elseif keyEvent == "UpAlignment" then
-	    Camera_Y += Configuration.AK.VerticalRotation
-	elseif keyEvent == "DownAlignment" then
-	    Camera_Y -= Configuration.AK.VerticalRotation
 	end
 	
-	Camera_Y = math.clamp(Camera_Y, -Configuration.AK.MaxVertical, Configuration.AK.MaxVertical)
 	speed = math.max(0, speed)
 end)
 
 UIS.InputEnded:Connect(function(inp)
 	local key = inp.KeyCode.Name
 	local keyEvent = Configuration.KEYBINDS[inp.KeyCode]
-	
-	if inp.UserInputType == Enum.UserInputType.MouseButton2 and Camera_Distance > 0 then
-		UIS.MouseBehavior = Enum.MouseBehavior.Default
-		rightclick = false
-	end
 
 	if keys[key] ~= nil then
 		keys[key] = false
@@ -214,54 +177,19 @@ UIS.InputEnded:Connect(function(inp)
 	end
 end)
 
-UIS.InputChanged:Connect(function(Input, GameProcessedEvent)
-	if GameProcessedEvent then
-		return
-	end
-
-	if Input.UserInputType == Enum.UserInputType.MouseWheel then
-		TargetCamDist = math.clamp(Camera_Distance - (Input.Position.Z * 2), 0, 128) 
-
-		if TargetCamDist < 0.5 then
-		    Camera_Distance = 0
-			UIS.MouseBehavior = Enum.MouseBehavior.LockCenter
-		else
-			UIS.MouseBehavior = Enum.MouseBehavior.Default
-		end
-	end
-end)
-
-RunService.RenderStepped:Connect(function(dt)
-    local character = player.Character
+RunService.Heartbeat:Connect(function(dt)
+	local character = player.Character
 	local HRP = character:FindFirstChild("HumanoidRootPart")
 	if not character or not HRP then
 		return
 	end
-	
-	local Delta = UIS:GetMouseDelta()
-
-	Camera_X -= Delta.X * UserSettings.MouseSensitivity * 0.25
-	Camera_Y = math.clamp(Camera_Y - Delta.Y * UserSettings.MouseSensitivity * 0.25, -Configuration.AK.MaxVertical, Configuration.AK.MaxVertical)
-
-	local Origin = HRP.Position
-+ Vector3.new(0,1.5,0)
-
-	Camera.CFrame = CFrame.new(Origin)
-		* CFrame.Angles(0, math.rad(Camera_X), 0)
-		* CFrame.Angles(math.rad(Camera_Y), 0, math.rad(Camera_Z))
-		* CFrame.new(0, 0, Camera_Distance)
-
-	if Camera_Distance > 0 and UIS.MouseBehavior == Enum.MouseBehavior.LockCenter then
-		Camera.CFrame += Camera.CFrame.RightVector * 1.5
-	elseif Camera_Distance ~= 0 then
-	   UIS.MouseBehavior = rightclick and Enum.MouseBehavior.LockCurrentPosition or Enum.MouseBehavior.Default
-	end
-	
-	Camera_Distance = math.lerp(Camera_Distance, TargetCamDist, 1 - math.exp(-100 * dt))
 
 	if not noclip then
+		enableCollisions(true)
 		return
 	end
+	
+	enableCollisions(false)
 
 	local cameraCF = Workspace.CurrentCamera.CFrame
 	local forward = Vector3.new(cameraCF.LookVector.X, 0, cameraCF.LookVector.Z)
