@@ -8,6 +8,7 @@
 	last update: 11/24/2026
 	v1.0.0 (somewhat buggy) (batch release 1.0.0)
 
+	this is deprecated, ill rework this in the future
 ]]
 
 local RunService = game:GetService("RunService")
