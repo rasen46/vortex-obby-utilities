@@ -3,7 +3,7 @@
 	by rasen46
 
 	last update: 11/24/2026
-	v1.0.4 (batch release 1.0.0)
+	v1.0.4 (batch release 1.0.1)
 ]]
 
 local UIS = game:GetService("UserInputService")
